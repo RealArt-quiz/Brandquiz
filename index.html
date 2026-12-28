@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="da"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brandquiz BR18 kapitel 5</title>
+<meta name="claude:search" content="Dansk quizspil med 150 spørgsmål for 1-4 spillere om BR18 kapitel 5 (Brand) og de tilhørende vejledninger. Spillerne skiftes på samme skærm til at svare på spørgsmål med fire svarmuligheder og får 4, 2, 1 eller 0 point efter antal forsøg. Grøn skiltefarve med en brændende bygning, hvor figurer klatrer ned ad stiger, når de får point. Multiple choice, brandquiz, trivia.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#00713d;--deep:#004d2a;--ink:#10231a;--panel:#fff;--line:#b9c9c0;--soft:#e9f3ed;--red:#d3200f;--on:#fff;--ok:#00713d}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#06331f;--deep:#032114;--ink:#eef6f1;--panel:#10261b;--line:#416252;--soft:#1b3a2a;--red:#ff7a66;--ok:#6fdca0}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#06331f;--deep:#032114;--ink:#eef6f1;--panel:#10261b;--line:#416252;--soft:#1b3a2a;--red:#ff7a66;--ok:#6fdca0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.5 Overpass,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+main{max-width:720px;margin:auto;padding:16px}
+h1,h2,p{margin:0}h1{font-size:clamp(32px,8vw,48px);line-height:1.05;font-weight:800}
+h2{font-size:22px;line-height:1.3;font-weight:800;text-wrap:pretty}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px}
+.go{background:#ffd21f;border-color:#ffd21f;color:#17200f;font-weight:800;width:100%;min-height:54px;font-size:18px}
+:focus-visible{outline:3px solid #ffd21f;outline-offset:3px}.card :focus-visible{outline-color:#1b6fd0}
+.card{background:var(--panel);color:var(--ink);border-radius:14px;padding:18px;margin-top:14px;display:grid;gap:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+header button{background:transparent;color:var(--on);border-color:#ffffff80;flex:none}
+#sub{margin-top:6px}
+.scene{display:block;width:100%;border-radius:14px 14px 0 0;background:var(--deep)}
+.man{transition:transform .8s cubic-bezier(.4,0,.2,1)}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:f 1.1s ease-in-out infinite alternate}
+@keyframes f{to{transform:scale(.9,1.15)}}
+#score{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--deep);border-radius:0 0 14px 14px;overflow:hidden}
+#score div{padding:8px 6px;text-align:center;border-top:4px solid var(--c);line-height:1.25}
+#score .now{background:#ffffff24}
+#score span{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#score b{font-size:22px}
+</style>
+<header><div><h1 id="title">Brandquiz</h1><p id="sub">BR18 kapitel 5 og vejledningerne</p></div><button id="menu" hidden>Genstart</button></header>
+<svg class="scene" id="scene" viewBox="0 0 360 150" role="img" aria-label="Brændende bygning med en stige til hver spiller"></svg>
+<div id="score" hidden></div>
+
+<style>
+fieldset{border:0;padding:0;margin:0}legend{font-weight:800;padding:0;margin-bottom:8px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.seg button[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--panel);font-weight:800}
+#names{display:grid;gap:8px}
+#names label{display:flex;align-items:center;gap:10px}
+#names i{width:18px;height:18px;border-radius:50%;flex:none;border:1px solid var(--ink)}
+#names input{flex:1;min-height:48px;font-size:16px;border:2px solid var(--line);border-radius:8px;background:var(--panel);padding:6px 12px}
+.pts{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;background:var(--soft);border-radius:10px;padding:10px 4px;font-size:14px}
+.pts b{display:block;font-size:26px;line-height:1.2}
+</style>
+<section class="card" id="setup">
+ <fieldset><legend>Antal spillere</legend><div class="seg" id="num"></div></fieldset>
+ <div id="names"></div>
+ <fieldset><legend>Spørgsmål til hver spiller</legend><div class="seg" id="rounds"></div></fieldset>
+ <div class="pts" aria-label="Point pr. forsøg"><span><b>4</b>1. forsøg</span><span><b>2</b>2. forsøg</span><span><b>1</b>3. forsøg</span><span><b>0</b>sidste svar</span></div>
+ <button class="go" id="start">Start spillet</button>
+</section>
+
+<style>
+#turn{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+#turn b{overflow-wrap:anywhere}#turn span{flex:none}
+#opts{display:grid;gap:8px}
+#opts button{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:54px;line-height:1.35}
+#opts b{flex:none;width:28px;height:28px;border-radius:6px;background:var(--soft);display:grid;place-items:center}
+#opts button:disabled{cursor:default;color:var(--ink);opacity:1}
+#opts .bad{border-style:dashed;border-color:var(--red)}#opts .bad span{text-decoration:line-through}#opts .bad b{background:var(--red);color:var(--panel)}
+#opts .good{border-color:var(--ok);background:var(--soft);font-weight:600}#opts .good b{background:var(--ok);color:var(--panel)}
+#say{font-weight:800}#why{display:grid;gap:10px;scroll-margin-bottom:16px}
+#ref{font-size:14px}
+</style>
+<section class="card" id="play" hidden>
+ <div id="turn"><b id="who"></b><span id="count"></span></div>
+ <h2 id="q" tabindex="-1"></h2>
+ <div id="opts"></div>
+ <p id="say" role="status"></p>
+ <div id="why" hidden><p id="exp"></p><p id="ref"></p><button class="go" id="next"></button></div>
+</section>
+
+<style>
+#rank{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#rank li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+#rank strong{overflow-wrap:anywhere}#rank small{grid-column:2/4;font-size:14px}
+#rank em{grid-column:2/4;height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+#rank em i{display:block;height:100%;background:var(--ok)}
+details p{margin-top:12px}summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+.two{display:grid;gap:8px}
+</style>
+<section class="card" id="end" hidden>
+ <h2 id="win" tabindex="-1"></h2><ol id="rank"></ol>
+ <div class="two"><button class="go" id="again">Nyt spil med samme spillere</button><button id="fresh">Nye spillere</button></div>
+ <details id="missbox"><summary>Spørgsmål der drillede</summary><div id="miss"></div></details>
+</section>
+
+<style>
+dialog{border:0;border-radius:14px;padding:20px;background:var(--panel);color:var(--ink);width:min(92vw,380px)}
+dialog::backdrop{background:#0009}dialog div{display:grid;gap:10px;margin-top:14px}
+footer{font-size:14px;padding:18px 2px}footer a{color:inherit}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Stop det igangværende spil?</h2><p>Pointene nulstilles.</p><div><button id="d1">Nyt spil med samme spillere</button><button id="d2">Nye spillere</button><button id="d3" class="go">Spil videre</button></div></dialog>
+<footer>Til øvelse, ikke til projektering. Slå altid op i <a href="https://www.bygningsreglementet.dk/Tekniske-bestemmelser/05/Krav">den gældende BR18</a>. Spørgsmålene er skrevet ud fra teksten, som den stod i december 2026.</footer>
+</main>
+<script>
+{
+// Hvert spørgsmål: [spørgsmål, rigtigt svar, forkert, forkert, forkert, forklaring, kilde]. Tilføj nye nederst, så gemte spil passer.
+const Q=[
+["Hvilke paragraffer udgør kapitel 5 om brand i BR18?","§ 82 - § 158","§ 62 - § 81","§ 159 - § 241","§ 340 - § 357","Kapitel 5 begynder med § 82 om sikkerhed ved brand og slutter med § 158 om transportable konstruktioner mv.","BR18 kapitel 5"],
+["Hvor længe skal brandsikkerheden i en bygning opretholdes?","I hele bygningens levetid","Indtil ibrugtagningen","I de første 10 år","Indtil næste ejerskifte","Brandsikkerheden skal bevares, så længe bygningen findes. Derfor er drift, kontrol og vedligehold en del af kravene.","BR18 § 82"],
+["Hvad er et bygningsafsnit?","En bygning eller del af en bygning med sammenlignelig brandmæssig risiko","En etage, der er adskilt fra de andre med et etagedæk","Et rum, som har sin egen udgang direkte til terræn","En del af bygningen, som har sit eget matrikelnummer","Byggeriet opdeles i bygningsafsnit, som hver får anvendelseskategori og risikoklasse.","BR18 § 84"],
+["Hvad skal hvert bygningsafsnit henføres til efter § 84?","Mindst én anvendelseskategori og én risikoklasse","Mindst én energiklasse og én konsekvensklasse","Én konstruktionsklasse og én brandsektion","Én brandklasse og mindst to risikoklasser","Et afsnit kan rumme flere anvendelseskategorier, men har kun én risikoklasse.","BR18 § 84"],
+["Hvor mange anvendelseskategorier findes der?","6","4","5","8","Kategorierne går fra 1 til 6 og står i bilag 1, tabel 1.","BR18 § 85 og bilag 1"],
+["Hvor mange risikoklasser arbejder BR18 med?","4","3","5","6","Risikoklasse 1 til 4 fastlægges efter bilag 1, tabel 2.","BR18 § 86 og bilag 1"],
+["Hvilket forhold indgår IKKE, når anvendelseskategorien bestemmes?","Bygningens energiramme","Om der er sovepladser","Om personerne kender flugtvejene","Om personerne selv kan bringe sig i sikkerhed","Sovepladser, kendskab til flugtveje, evnen til selv at komme i sikkerhed og personantal er afgørende.","BR18 § 85"],
+["Hvilken anvendelseskategori hører etageboliger til?","Anvendelseskategori 4","Anvendelseskategori 2","Anvendelseskategori 5","Anvendelseskategori 6","Der er sovepladser, og beboerne kender flugtvejene og kan selv bringe sig i sikkerhed.","Vejledning kap. 1, afsnit 1.4.3"],
+["Hvilken anvendelseskategori hører et hotel til?","Anvendelseskategori 5","Anvendelseskategori 3","Anvendelseskategori 4","Anvendelseskategori 6","Gæsterne sover der, men kender ikke nødvendigvis flugtvejene. Det adskiller kategori 5 fra kategori 4.","Vejledning kap. 1, afsnit 1.4.3"],
+["Hvilken anvendelseskategori hører en vuggestue til?","Anvendelseskategori 6","Anvendelseskategori 2","Anvendelseskategori 3","Anvendelseskategori 4","Børnene kan ikke bringe sig i sikkerhed ved egen hjælp. Hospitaler og plejehjem er i samme kategori.","Vejledning kap. 1, afsnit 1.4.3"],
+["En biograf til 300 personer. Hvilken anvendelseskategori?","Anvendelseskategori 3","Anvendelseskategori 1","Anvendelseskategori 2","Anvendelseskategori 5","Der er ingen sovepladser, publikum kender ikke nødvendigvis flugtvejene, og der er flere end 50 personer.","Vejledning kap. 1, afsnit 1.4.3"],
+["Hvor mange personer må et rum i anvendelseskategori 2 højst være beregnet til?","50 personer","10 personer","100 personer","150 personer","Kategori 2 er den eneste kategori med et loft over personantallet i tabel 1.","BR18 bilag 1, tabel 1"],
+["Et bygningsafsnit rummer flere anvendelseskategorier. Hvilke krav gælder?","Kravene for kategorien med størst sikringsbehov","Kravene for kategorien med det største areal","Kravene for kategorien med færrest personer","Et gennemsnit af kravene for kategorierne","Brandsikringen skal passe til den mest krævende anvendelse i afsnittet.","BR18 § 85, stk. 2"],
+["To bygningsafsnit i risikoklasse 2 og 3 har fælles flugtveje. Hvilken risikoklasse gælder for dem?","Den højeste, altså risikoklasse 3","Den laveste, altså risikoklasse 2","Altid risikoklasse 4","Hvert afsnit beholder blot sin egen klasse","Når flugtvejene er fælles, er det den højeste risikoklasse, der slår igennem.","BR18 § 86, stk. 3"],
+["Hvad er en præ-accepteret løsning?","En løsning i vejledningen, der anses for at opfylde brandkravene, når den bruges som beskrevet","En løsning, som kommunen har godkendt i en tidligere byggesag på en tilsvarende bygning","En løsning, som producenten selv har erklæret i overensstemmelse med kravene i BR18","En løsning, der altid skal eftervises med en brandteknisk dimensionering inden brug","De præ-accepterede løsninger findes i bilagene til vejledningen, opdelt efter bygningstype.","Vejledning til kapitel 5, introduktion"],
+["Hvilket bilag til vejledningen handler om etageboligbyggeri?","Bilag 2","Bilag 4","Bilag 6","Bilag 9","Bilag 2 er etageboliger, bilag 4 forsamlingslokaler og butikker, bilag 6 hoteller og bilag 9 garageanlæg.","Vejledning til kapitel 5, introduktion"],
+["Hvad handler bilag 12 til vejledningen om?","Brandtekniske installationer","Garageanlæg","Enfamiliehuse","Undervisningslokaler","Garageanlæg er bilag 9, enfamiliehuse bilag 1a og undervisningslokaler bilag 5.","Vejledning til kapitel 5, introduktion"],
+["Hvad skal der installeres i en boligenhed i anvendelseskategori 4?","Røgalarmanlæg","Varsling med talt besked","Slangevinder","Panikbelysning","Alle boligenheder i kategori 4 skal have røgalarmanlæg.","BR18 § 93, stk. 1, nr. 4"],
+["Hvordan skal der varsles i et bygningsafsnit i kategori 3 til flere end 150 personer?","Med talt besked","Med en klokke","Kun med blinkende lys","Med sms til gæsterne","Talt besked får folk til at reagere hurtigere end en tone, fremgår det af vejledningens kapitel 2.","BR18 § 93, stk. 1, nr. 2"],
+["I et hotelafsnit skal der være automatisk varsling, hvis der er mere end 10 soverum eller mere end ...","50 sovepladser","20 sovepladser","100 sovepladser","150 sovepladser","Grænsen er 10 soverum eller 50 sovepladser. Der er en undtagelse, hvis alle soverum har direkte adgang til terræn og er sikret med røgalarmer.","BR18 § 93, stk. 1, nr. 5"],
+["Et kolonihavehus har ingen strøm. Hvad kræves der?","Batteridrevne røgalarmer","Ingen form for røgalarm","Automatisk brandalarmanlæg","Mindst én slangevinde","Med strømforsyning skal der være røgalarmanlæg. Uden strøm skal røgalarmerne være batteridrevne.","BR18 § 93, stk. 1, nr. 7"],
+["Hvornår skal der være flugtvejsbelysning i et garageanlæg?","Når etagearealet er over 600 m²","Når etagearealet er over 150 m²","Når etagearealet er over 5.000 m²","Når etagearealet er over 10.000 m²","Ved mere end 2.000 m² skærpes kravet til både flugtvejs- og panikbelysning.","BR18 § 96"],
+["Panikbelysning i flugtvejstrapper kræves, når gulvet i øverste etage ligger mere end ... over terræn.","22 m","5,1 m","9,6 m","12 m","22 m går igen flere steder i kapitel 5, blandt andet ved sprinkling og brandmandselevator.","BR18 § 96, stk. 3"],
+["En etage har i alt 28 personer i én brandmæssig enhed. Hvor mange redningsåbninger kræver vejledningen?","3","1","2","4","Der skal være mindst én redningsåbning pr. påbegyndt 10 personer.","Vejledning kap. 2, afsnit 2.4.1"],
+["Hvor meget skal fri højde og fri bredde i en redningsåbning mindst give tilsammen?","1,5 m","1,0 m","1,2 m","2,0 m","Højden skal desuden normalt være mindst 0,6 m og bredden mindst 0,5 m.","Vejledning kap. 2, afsnit 2.4.2"],
+["Hvad er den mindste frie bredde i en redningsåbning?","0,5 m","0,3 m","0,77 m","0,9 m","Mindst 0,5 m i bredden og normalt 0,6 m i højden. 0,77 m er derimod minimum for flugtvejsdøre.","Vejledning kap. 2, afsnit 2.4.2"],
+["Hvor højt over gulv må underkanten af en redningsåbning højst sidde uden fast trin?","1,2 m","0,8 m","1,5 m","1,8 m","Sidder underkanten højere, skal der være et fast trin foran åbningen.","Vejledning kap. 2, afsnit 2.4.2"],
+["Hvor højt over terræn må underkanten af en redningsåbning højst være ved selvredning?","2,0 m","1,2 m","3,5 m","5,1 m","Ved større højde skal redning ske med redningsberedskabets stiger.","BR18 § 98"],
+["Bærbare stiger bruges ved redningsåbninger med underkant op til hvilken højde over terræn?","10,8 m","5,1 m","15,0 m","23,2 m","Fra 10,8 m og op til 23,2 m skal der være plads til kørbare stiger.","Vejledning kap. 2, afsnit 2.4.2 og kap. 5, afsnit 5.2.3"],
+["Hvad er den mindste frie bredde for en flugtvejsdør?","0,77 m","0,60 m","1,00 m","1,30 m","Døre skal desuden dimensioneres efter personantallet med 10 mm pr. person.","Vejledning kap. 2, afsnit 2.3.4.1"],
+["Hvor mange millimeter pr. person dimensioneres flugtveje efter?","10 mm","5 mm","15 mm","25 mm","100 personer giver altså 1,0 m fri bredde.","Vejledning kap. 2, afsnit 2.3.3.2"],
+["Hvilken vej skal døre i flugtveje for flere end 150 personer åbne?","I flugtretningen","Mod flugtretningen","Valgfrit, hvis de er selvlukkende","Kun som skydedøre til siden","En dør, der åbner ind mod en stor menneskemængde, kan blokeres af trængsel.","BR18 § 94 og vejledning kap. 2, afsnit 2.3.4"],
+["Hvor stor må åbningskraften højst være pr. dørblad i en flugtvej?","100 N","25 N","250 N","400 N","Døren skal kunne åbnes af almindelige mennesker uden særlig styrke.","Vejledning kap. 2, afsnit 2.3.4"],
+["Hvornår kræver § 122 automatisk brandventilation eller sprinkling af et rum?","Når rummet er over 1.000 m²","Når rummet er over 150 m²","Når rummet er over 600 m²","Når rummet er over 5.000 m²","Man kan vælge mellem de to anlæg. Telte er undtaget.","BR18 § 122"],
+["Fra hvilken højde på øverste gulv skal bygningen altid have automatisk sprinkleranlæg?","Over 22 m over terræn","Over 5,1 m over terræn","Over 9,6 m over terræn","Over 45 m over terræn","Højdekravet gælder uanset anvendelseskategori.","BR18 § 123"],
+["Hvornår skal en industri- eller lagerbygning i kategori 1 have slangevinder?","Når etagearealet er over 1.000 m²","Når etagearealet er over 150 m²","Når etagearealet er over 2.500 m²","Når etagearealet er over 5.000 m²","Slangevinder giver personerne i bygningen mulighed for en tidlig slukningsindsats.","BR18 § 121"],
+["En usprinklet lagerbygning i kategori 1. Ved hvilket areal kræves automatisk brandalarmanlæg?","Over 2.000 m²","Over 600 m²","Over 1.000 m²","Over 5.000 m²","Grænsen på 5.000 m² bruges, når der samtidig er stablet mere end 10 m højt.","BR18 § 124"],
+["Et lager i kategori 1 har stablingshøjde over 8 m. Fra hvilket areal kræves sprinkling?","Over 600 m²","Over 150 m²","Over 1.000 m²","Over 2.000 m²","Høj stabling giver hurtig brandudvikling, så arealgrænsen er lavere end de normale 2.000 m².","BR18 § 123"],
+["Hvad skal automatiske brandalarmanlæg og sprinkleranlæg have?","Automatisk alarmoverførsel til redningsberedskabet","Manuel aktivering fra bygningens hovedindgang","Døgnbemandet kontrolrum i selve bygningen","Direkte forbindelse til kommunens byggesagsafdeling","Redningsberedskabet skal alarmeres hurtigt, også når bygningen er tom.","BR18 § 90"],
+["Hvad er en brandcelle?","Et eller flere rum, hvorfra branden ikke spredes til andre brandceller under evakueringen","Et ventileret skab, hvor brandfarlige væsker opbevares adskilt fra resten af bygningen","Det område foran facaden, hvor redningsberedskabet kan rejse sine stiger","Den del af facaden, der kun må beklædes med ubrændbare materialer","Efter vejledningen må en brandcelle normalt højst strække sig over to etager.","Vejledning kap. 4, afsnit 4.4.1"],
+["Hvad står bogstaverne R, E og I for i REI 60?","Bæreevne, integritet og isolation","Røgtæthed, evakuering og indsats","Risiko, energi og installation","Reaktion, egenlast og indeklima","Tallet er minutter: Bygningsdelen kan bære, holde tæt og isolere i 60 minutter.","Vejledning kap. 4, afsnit 4.1.1"],
+["Hvad betyder tallet i EI 60?","Brandmodstand i 60 minutter","Højst 60 °C på den kolde side","Mindst 60 mm isolering","Højst 60 m² pr. brandcelle","EI 60 holder tæt og isolerer i 60 minutter, men siger intet om bæreevnen.","Vejledning kap. 4"],
+["Hvilken materialeklasse beskriver vejledningen som ubrændbar?","A2-s1,d0","B-s1,d0","C-s2,d0","D-s2,d2","B-s1,d0 svarer til det gamle klasse A materiale og D-s2,d2 til klasse B materiale.","Vejledning kap. 4, afsnit 4.8"],
+["Hvilken tagdækning kan efter vejledningen bruges uden særligt afstandskrav til skel?","BROOF(t2)","Ubehandlet stråtag","Brandsikret stråtag","Tag uden klassifikation","Brandsikret stråtag skal normalt 5,0 m fra skel, og ringere tagdækning 10,0 m.","Vejledning kap. 4, afsnit 4.4.14"],
+["Hvor langt fra skel skal en ydervæg med D-s2,d2-overflade mindst ligge efter vejledningens kapitel 4?","5,0 m","1,0 m","2,5 m","10,0 m","Med en B-s1,d0-overflade kan afstanden typisk nedsættes til 2,5 m.","Vejledning kap. 4, afsnit 4.4.14"],
+["En væg placeres nærmere skel end 2,5 m. Hvad kræver vejledningens kapitel 4 som udgangspunkt?","Brandvæg REI 120 A2-s1,d0","Væg EI 30 D-s2,d2","Væg EI 60 B-s1,d0","Glasvæg E 30 uden åbninger","Brandvæggen skal hindre, at branden når nabogrunden. Særlige regler i bilagene kan give andre løsninger for fx småbygninger.","Vejledning kap. 4, afsnit 4.7.1"],
+["Et kabel føres gennem en brandadskillende væg. Hvad gælder?","Gennemføringen må ikke forringe væggens brandtekniske egenskaber","Gennemføringen må halvere væggens brandmodstand","Gennemføringen er kun tilladt i risikoklasse 1","Gennemføringen skal altid sidde mindst 2 m over gulv","Lukninger skal passe til den brandmodstand, bygningsdelen er klassificeret til.","BR18 § 114"],
+["Hvordan skal større fyringsanlæg placeres?","I en selvstændig brandmæssig enhed med direkte adgang til det fri","I kælderen med adgang fra bygningens primære flugtvejstrappe","På øverste etage i samme brandcelle som ventilationsanlægget","I et åbent rum, hvor personalet kan holde øje med anlægget","Så kan en brand holdes i fyrrummet, og redningsberedskabet kan nå det udefra.","BR18 § 107"],
+["Hvor bred skal en brandvej, der bruges som tilkørselsvej, mindst være?","3,0 m","2,0 m","5,5 m","8,0 m","Den frie højde over tilkørselsvejen skal være mindst 3,4 m.","Vejledning kap. 5, afsnit 5.2.2.1"],
+["Hvor stort skal et brandredningsareal til kørbare stiger mindst være?","5,5 x 12 m","3,0 x 6 m","5,0 x 5 m","8,0 x 20 m","5,0 x 5,0 m er arealet til bærbare stiger.","Vejledning kap. 5, afsnit 5.2.3"],
+["Hvornår skal et bygningsafsnit have mindst én brandmandselevator?","Når øverste gulv er over 22 m over terræn","Når øverste gulv er over 9,6 m over terræn","Når der er flere end 150 personer","Når etagearealet er over 1.000 m²","Elevatoren gør det muligt for brandfolk at få mandskab og udstyr op i høje bygninger.","BR18 § 133"],
+["Hvad skal der ske med brandtekniske installationer inden ibrugtagning?","De skal funktionsafprøves og kontrolleres","De skal gennemgås af nabobygningens ejer","De skal have været i drift i et år","De skal kun kontrolleres på tegningerne","I risikoklasse 2-4 skal en række anlæg afprøves af et akkrediteret inspektionsorgan.","BR18 § 134 og § 135"],
+["Hvad er formålet med en systemintegrationstest?","At vise, at flere brandtekniske installationer virker sammen","At måle, hvor lang tid en evakuering tager i praksis","At kontrollere, at konstruktionen kan bære ved brand","At sikre, at tegninger og model passer sammen","Testen kan fx vise, at brandalarmen både lukker branddøre og starter varslingen.","BR18 § 136"],
+["Hvem har ansvaret for, at driftskravene om brand bliver overholdt?","Ejeren eller en udpeget driftsansvarlig","Den lokale brandchef","Den entreprenør, der byggede huset","Bygningens forsikringsselskab","Ansvaret følger bygningen gennem hele driften.","BR18 § 139"],
+["Hvornår skal drifts-, kontrol- og vedligeholdelsesplanen være udarbejdet?","Før ibrugtagning","Senest et år efter ibrugtagning","Efter den første brandøvelse","Først når kommunen beder om den","Planen skal være klar, når bygningen tages i brug, og derefter følges.","BR18 § 143"],
+["Hvor ofte skal slangevinder i anvendelseskategori 6 efterses efter rettelsesbladet fra 2024?","Hvert halve år","Hver uge","Hver måned","Hvert tredje år","Det tidligere månedlige eftersyn blev ændret til halvårligt fra 1. januar 2024.","Vejledning kap. 7, rettelsesblad, afsnit 7.5.6.1"],
+["Et feriehus til udlejning har mere end 10 sovepladser. Hvad skal der mindst være?","En røgalarm pr. etage","En slangevinde pr. etage","Et sprinkleranlæg i køkkenet","En brandvagt om natten","Der skal være mindst én røgalarm i huset og mindst én på hver etage.","BR18 § 151"],
+["Hvad skal være ophængt i et forsamlingslokale i kategori 3 til flere end 150 personer?","En pladsfordelingsplan","En energimærkning","En situationsplan med skel","En tegning af kloakken","Planen viser den opstilling af borde, stole mv., som flugtvejene er beregnet til.","BR18 § 148"],
+["Et byggeri i brandklasse 1. Hvad gælder om certificeret brandrådgiver?","Det er ikke et krav","Det er et krav fra 150 m²","Det er kun et krav ved boliger","Det er altid et krav","Kravet om certificeret brandrådgiver begynder ved brandklasse 2.","Vejledning kap. 1, afsnit 1.2 og 1.6.1"],
+["Et byggeri rummer både brandklasse 2 og brandklasse 3. Hvad skal brandrådgiveren være certificeret til?","Den højeste af klasserne","Den laveste af klasserne","Klassen med det største areal","Kun tredjepartskontrol","Med flere brandklasser i samme byggeri er det den højeste, der bestemmer.","Vejledning kap. 1, afsnit 1.6.8"],
+["Hvor mange fravigelser pr. bygningsafsnit må en rådgiver certificeret til brandklasse 2 højst bruge?","3","1","5","10","Identiske gentagelser tæller kun som én fravigelse.","Vejledning kap. 1, afsnit 1.6.4.1"],
+["Hvor meget må en målbar størrelse, fx flugtvejslængden, højst fraviges i brandklasse 2?","10 %","2 %","25 %","50 %","Det gælder bl.a. flugtvejslængde, dørbredder, redningsåbninger og brandcellers størrelse.","Vejledning kap. 1, afsnit 1.6.4.1"],
+["Hvad må man IKKE fravige med de lette fravigelser i brandklasse 2?","De bærende konstruktioners brandmodstand","Længden af en flugtvej","Størrelsen af en brandcelle","Bredden af en dør","Beklædningsklasser, personantal og brandtekniske installationer må heller ikke fraviges ad den vej.","Vejledning kap. 1, afsnit 1.6.4.1"],
+["Må man fravige de præ-accepterede løsninger i brandklasse 1?","Nej, de skal følges","Ja, op til 3 steder","Ja, med højst 10 %","Ja, hvis naboen er enig","Brandklasse 1 er simpelt, traditionelt byggeri, som følger løsningerne fuldt ud.","Vejledning kap. 1, afsnit 1.6.2.2"],
+["Hvad viser en brandteknisk begrundet vurdering (BBV)?","At en valgt løsning er mindst lige så sikker som den præ-accepterede","At bygningens alarmer er afprøvet af et akkrediteret inspektionsorgan","At en bygning kan forsikres mod brand til en normal præmie","At kommunen har besigtiget bygningen, før den blev taget i brug","Metoden passer bedst til få, simple og uafhængige fravigelser.","Vejledning kap. 1, afsnit 1.3.1"],
+["Hvad er udgangspunktet i en komparativ analyse?","En sammenligning med præ-accepterede eller generelle løsninger","En sammenligning af priser fra flere forskellige entreprenører","En sammenligning med brande i nabokommunens bygninger","En sammenligning af bygningens energiforbrug før og efter","Analysen bruger et referencebyggeri, som de præ-accepterede løsninger dækker.","Vejledning kap. 1, afsnit 1.3.1"],
+["Hvornår kræves en brandstrategirapport?","Når sikringen ikke udelukkende følger præ-accepterede løsninger","Når bygningen er opført før BR18 og ikke ændres","Kun når bygningen er over 45 m høj","Kun når der er installeret slangevinder","Rapporten forklarer bl.a. brugen af bygningen og formålet med de valgte løsninger.","Vejledning kap. 1, afsnit 1.3.3"],
+["Hvilken risikoklasse får et bygningsafsnit, der ikke passer i klasse 1, 2 eller 3?","Risikoklasse 4","Risikoklasse 1","Risikoklasse 5","Ingen risikoklasse","Risikoklasse 4 samler alt det, de andre klasser ikke dækker.","BR18 bilag 1, tabel 2"],
+["Hvilken anvendelseskategori hører kontorer til?","Anvendelseskategori 1","Anvendelseskategori 2","Anvendelseskategori 3","Anvendelseskategori 4","Industri- og lagerbygninger, garager og udhuse er også i kategori 1.","Vejledning kap. 1, afsnit 1.4.3"],
+["Hvilken anvendelseskategori hører et fængsel til?","Anvendelseskategori 6","Anvendelseskategori 1","Anvendelseskategori 4","Anvendelseskategori 5","De indsatte kan ikke selv bringe sig i sikkerhed, fordi dørene er låst.","Vejledning kap. 1, afsnit 1.4.3"],
+["Hvilken anvendelseskategori hører et kollegium til?","Anvendelseskategori 4","Anvendelseskategori 2","Anvendelseskategori 5","Anvendelseskategori 6","Beboerne sover der og kender flugtvejene ligesom i andre boliger.","Vejledning kap. 1, afsnit 1.4.3"],
+["Hvilken anvendelseskategori hører et vandrehjem til?","Anvendelseskategori 5","Anvendelseskategori 1","Anvendelseskategori 3","Anvendelseskategori 4","Det svarer til et hotel: overnattende gæster uden kendskab til flugtvejene.","Vejledning kap. 1, afsnit 1.4.3"],
+["Hvordan skal overholdelse af kapitel 5 dokumenteres?","Efter vejledningen til kapitel 5 eller på tilsvarende måde","Med en erklæring fra bygningens forsikringsselskab","Med en underskrift fra alle naboer til grunden","Kun med en brandprøvning i fuld skala","Vejledningen er altså den normale vej, men ikke den eneste.","BR18 § 83"],
+["Hvad skal der ud over mennesker være acceptable redningsforhold for efter § 82?","Dyr i erhvervsmæssigt dyrehold","Biler i parkeringskældre","Bygningens inventar","Arkiver og kunstværker","Det er vigtigt for fx stalde og andre avlsbygninger.","BR18 § 82"],
+["Hvad er emnet for vejledningens kapitel 8?","Eftervisning","Evakuering","Bærende konstruktioner","Drift og kontrol","Evakuering er kapitel 2, bærende konstruktioner kapitel 3 og drift kapitel 7.","Vejledning til kapitel 5, introduktion"],
+["Hvilket kapitel i vejledningen handler om redningsberedskabets indsatsmuligheder?","Kapitel 5","Kapitel 2","Kapitel 4","Kapitel 7","Her står reglerne om bl.a. brandveje, brandredningsarealer og stigrør.","Vejledning til kapitel 5, introduktion"],
+["Hvilket bilag bruges til kontorer?","Bilag 3","Bilag 5","Bilag 7","Bilag 10","Bilag 5 er undervisningslokaler, bilag 7 er kategori 6, og bilag 10 er industri og lager.","Vejledning til kapitel 5, introduktion"],
+["Hvilket bilag bruges til industri- og lagerbygninger?","Bilag 10","Bilag 2","Bilag 6","Bilag 13","Bilag 13 handler om at udarbejde planer i forhold til brand.","Vejledning til kapitel 5, introduktion"],
+["Hvad er emnet for bilag 13?","Udfærdigelse af planer i forhold til brand","Landbrugets avls- og driftsbygninger","Bygningsafsnit med hoteller","Midlertidige forsamlingstelte","Avlsbygninger er bilag 8, hoteller bilag 6 og telte bilag 11.","Vejledning til kapitel 5, introduktion"],
+["Hvilket bilag gælder for en garage, der står frit ved et enfamiliehus?","Bilag 1b","Bilag 1a","Bilag 9","Bilag 10","Bilag 1b dækker sekundær bebyggelse som garager, carporte og udhuse. Bilag 9 er egentlige garageanlæg.","Vejledning til kapitel 5, bilag 1b"],
+["Hvor lang må ganglængden normalt højst være i en brandcelle efter de præ-accepterede løsninger?","30 m","10 m","50 m","80 m","80 m er derimod grænsen for slangeudlægning fra brandvejen.","Vejledning kap. 2, afsnit 2.3.2.1"],
+["Med hvilken faktor ganges den del af ganglængden, hvor man kun kan gå i én retning?","1,5","1,1","2,0","3,0","Formlen er G = 1,5 x A + B, hvor A er delen med kun én retning.","Vejledning kap. 2, afsnit 2.3.2.1"],
+["10 m gang i kun én retning og derefter 12 m med to retninger. Hvad er den beregnede ganglængde?","27 m","22 m","28 m","33 m","1,5 x 10 m + 12 m = 27 m. Det er under de 30 m.","Vejledning kap. 2, afsnit 2.3.2.1"],
+["Hvor langt må der højst være mellem flugtvejstrapperne langs en flugtvejsgang?","60 m","15 m","30 m","100 m","Fra døren til nærmeste trappe må der højst være 30 m.","Vejledning kap. 2, afsnit 2.3.6"],
+["Hvor bred skal en fælles flugtvejsgang mindst være?","1,3 m","0,77 m","0,9 m","1,8 m","Er der mange personer, kan reglen om 10 mm pr. person give en større bredde.","Vejledning kap. 2, afsnit 2.3.3.2"],
+["Hvad er den mindste frie loftshøjde i flugtveje?","2,1 m","1,8 m","2,3 m","2,5 m","2,1 m skal være fri, også under fx kanaler og skilte.","Vejledning kap. 2, afsnit 2.3.3"],
+["Hvor stor fri bredde skal de primære døre have, når der er flere end 150 personer?","1,2 m","0,77 m","0,9 m","2,0 m","0,77 m er den almindelige minimumsbredde ved færre personer.","Vejledning kap. 2, afsnit 2.3.4.1"],
+["Hvor langt skal to uafhængige udgange mindst ligge fra hinanden?","5 m","1 m","2,5 m","20 m","Afstanden skal sikre, at én brand ikke spærrer begge udgange.","Vejledning kap. 2, afsnit 2.3.2.2.2"],
+["En stor brandcelle er til flere end 50 personer. Hvad kræver vejledningen?","To uafhængige flugtveje til terræn","Én flugtvej og en redningsåbning","Tre adskilte sikkerhedstrapper","En brandmandselevator","De to flugtveje skal være uafhængige hele vejen, så den ene altid kan bruges.","Vejledning kap. 2, afsnit 2.3.2.2.2"],
+["Hvor bred skal en trappe i en flugtvej normalt mindst være?","1,0 m","0,6 m","0,8 m","1,8 m","Skal der kunne transporteres en båre, er kravet 1,3 m.","Vejledning kap. 2, afsnit 2.3.3.2"],
+["Hvor bred skal trappen være, hvis der skal kunne transporteres en båre?","1,3 m","0,9 m","1,0 m","2,4 m","Det giver plads til båren og til dem, der bærer den.","Vejledning kap. 2, afsnit 2.3.9.1"],
+["Hvordan kan en sikkerhedstrappe holdes fri for røg?","Med luftsluse eller tryksat trapperum","Med tæpper og tunge gardiner","Med en almindelig emhætte","Med åbne døre på alle etager","Begge løsninger skal hindre røg i at trænge ind i trapperummet.","Vejledning kap. 2, afsnit 2.3.9.2"],
+["En redningsåbning sidder i en tagflade. Hvor langt må der vandret højst være til tagkanten?","1,4 m","0,5 m","2,5 m","3,0 m","Ellers kan man ikke komme fra vinduet til stigen eller give sig til kende.","Vejledning kap. 2, afsnit 2.4.2"],
+["Hvilken højde over terræn er den øvre grænse for redning med kørbare stiger?","23,2 m","10,8 m","15,0 m","45,0 m","Målet er til underkanten af redningsåbningen. Bærbare stiger når 10,8 m.","Vejledning kap. 2, afsnit 2.4.2"],
+["Hvad er § 98's krav til åbning af en redningsåbning?","Den skal kunne åbnes uden nøgle eller særligt værktøj","Den skal kun kunne åbnes udefra af beredskabet","Den skal åbne automatisk ved højere temperatur","Den skal være låst, når der er personer i rummet","Kravet gælder, når personer med lovlig adgang opholder sig i enheden.","BR18 § 98"],
+["Hvad er en flugtvej efter § 94?","Et sammenhængende system af udgange, gange og trapper","Den korteste vej fra en bolig til nærmeste brandstation","En elevator, der kun må bruges af redningsberedskabet","Et vindue, som man kan reddes ud ad med en stige","Vinduet er en redningsåbning, ikke en flugtvej.","BR18 § 94"],
+["Et soverumsafsnit i kategori 6 har flere etager. Over hvilket samlet areal kræver § 95 sprinkling?","1.000 m²","300 m²","2.000 m²","5.000 m²","Kravet gælder, når bygningen har mere end én etage over terræn.","BR18 § 95"],
+["Midlertidige forsamlingstelte kan slippe for varslingskravene i § 93. Hvor længe må de højst stå?","6 uger","3 dage","3 måneder","1 år","Det skal dokumenteres, at der er anden tilstrækkelig varsling.","BR18 § 93, stk. 3"],
+["Hvem skal varsles i kategori 6, når personerne ikke selv kan reagere på en alarm?","Personalet","De pårørende","Kommunen","Bygningens ejer","Det gælder fx på hospitaler og plejehjem.","BR18 § 93, stk. 1, nr. 6"],
+["Hvor kraftig skal panikbelysningen mindst være på gulvet?","1,0 lux","0,1 lux","20 lux","200 lux","Det er nok til, at man kan orientere sig og finde vej ud.","Vejledning kap. 7, afsnit 7.3.3"],
+["Hvilken bæreevne kræver kapitel 3 som eksempel for øverste etage i kategori 1-5, når gulvet ligger højst 12 m oppe?","R 30","R 60","R 90","R 120","Der er ingen etager ovenover, som skal bæres, og derfor er kravet lavere.","Vejledning kap. 3, afsnit 3.1.3"],
+["Hvilken brandmodstand gælder typisk for de bærende dele i en bygning med flere etager og øverste gulv i 20 m?","R 120 A2-s1,d0","R 15 D-s2,d2","R 30 D-s2,d2","R 60 B-s1,d0","Mellem 12 og 45 m er eksemplet R 120 i ubrændbart materiale. Øverste etage kan være lavere.","Vejledning kap. 3, afsnit 3.1.3"],
+["Hvad kræver kapitel 3 som eksempel for etageadskillelsen over en kælder, når øverste gulv er højst 12 m oppe?","R 60 A2-s1,d0","R 15 D-s2,d2","R 30 D-s2,d2","R 30 B-s1,d0","Dækket over kælderen skal være ubrændbart og bære i 60 minutter.","Vejledning kap. 3, afsnit 3.1.3"],
+["Hvilken bæreevne kræver eksemplet for en bygning i flere etager med øverste gulv højst 5,1 m over terræn?","R 60","R 15","R 90","R 120","Øverste etage kan i kategori 1-5 nøjes med R 30.","Vejledning kap. 3, afsnit 3.1.3"],
+["Hvad er R i brandmodstand?","Bæreevne","Røgtæthed","Reaktionstid","Rumtemperatur","R 60 betyder, at delen beholder sin bæreevne i 60 minutters brand.","Vejledning kap. 3"],
+["Hvilke to brandforløb kan bruges til at bestemme bærende deles brandmodstand?","Standardbrand og naturligt brandforløb","Ulmebrand og gaseksplosion","Skovbrand og kemisk brand","Sommerbrand og vinterbrand","Bruges et naturligt brandforløb, skal konstruktionen kunne modstå hele forløbet.","BR18 § 100"],
+["Hvad gælder, når en bærende konstruktion bærer en EI 60-adskillelse?","Den skal selv have mindst 60 minutters bæreevne","Den kan nøjes med halv brandmodstand","Den må kun udføres i beton","Den er undtaget fra brandkrav","Adskillelsen virker kun, så længe det, den står på, bliver stående.","Vejledning kap. 3, afsnit 3.1.4"],
+["Hvad er E i EI 60?","Integritet, altså tæthed mod flammer og varm røg","Evakuering, altså tiden til at komme ud","Energi, altså den mængde varme branden giver","Egenvægt, altså bygningsdelens tyngde","I står for isolering, der begrænser temperaturen på den modsatte side.","Vejledning kap. 4, afsnit 4.1.1"],
+["Hvilken brandmodstand skal væggene om en brandcelle normalt mindst have?","EI 60","EI 15","EI 90","EI 120","Døre og andre mindre åbninger kan have halv brandmodstand.","Vejledning bilag 4, afsnit 4.2.6.9"],
+["Hvor stor en del af en brandcellevæg må mindre åbninger med halv brandmodstand højst udgøre?","20 %","5 %","50 %","75 %","Der må dog altid være op til 5 m².","Vejledning kap. 4, afsnit 4.4.7"],
+["En brandcelle må normalt dække højst to etager. Hvornår gælder grænsen ikke?","Når etagearealet er højst 150 m²","Når etagearealet er over 1.000 m²","Når der er mere end 50 personer","Når bygningen ligger tæt på skel","Små brandceller kan altså gå over flere etager.","Vejledning kap. 4, afsnit 4.4.1"],
+["Hvilken klasse betegner en brandsikker dør på 60 minutter, der selv lukker?","EI2 60-C","EI 30","R 60","BROOF(t2)","C'et viser, at døren er selvlukkende. Døren blev tidligere kaldt BD-dør 60.","Vejledning kap. 4, afsnit 4.4"],
+["Hvad er det ældre danske navn for beklædningen K1 10 B-s1,d0?","Klasse 1 beklædning","Klasse 2 beklædning","Klasse B materiale","Klasse T tagdækning","Klasse 2 beklædning svarer til K1 10 D-s2,d2.","Vejledning kap. 4, afsnit 4.3.1"],
+["Hvad beskriver klassen BROOF(t2)?","En tagdæknings brandegenskaber","En dørs røgtæthed","En vægs bæreevne","Et gulvs skridsikkerhed","Den svarer til den tidligere betegnelse klasse T tagdækning.","Vejledning kap. 4, afsnit 4.4.10"],
+["Hvor langt fra skel skal en bygning med ubeskyttet stråtag som udgangspunkt ligge?","10,0 m","2,5 m","5,0 m","20,0 m","Er stråtaget brandsikret, er afstanden 5,0 m.","Vejledning kap. 4, afsnit 4.4.14"],
+["Hvor langt fra skel skal en åben facade eller glasfacade mindst ligge efter kapitel 4?","5,0 m","1,0 m","2,5 m","10,0 m","En åben facade eller glas stopper ikke strålevarmen i samme grad som en lukket væg.","Vejledning kap. 4, afsnit 4.4.14"],
+["Hvad er vinkelsmitte?","Brandspredning mellem ydervægge omkring et hjørne","Brandspredning fra et lavt tag op til et højere","Brandspredning gennem en utæt rørgennemføring","Brandspredning fra brændende dråber på gulvet","Det er et problem, når vinklen er under 135° og ligger ved en brandsektionsgrænse.","Vejledning kap. 4, afsnit 4.4.13"],
+["Hvordan kan man bl.a. sikre mod høj/lav-smitte fra et lavere tag?","Med et REI 60-tag inden for 5,0 m","Med ekstra røgalarmer på loftet","Med bredere flugtveje i stueetagen","Med vinduer, der kan åbnes indefra","Høj/lav-smitte er, når ild fra det lave tag angriber den højere facade.","Vejledning kap. 4, afsnit 4.4.11"],
+["Hvad skal der gøres ved hulrum, der krydser grænsen mellem to brandmæssige enheder?","De skal afbrydes med brandstop","De skal males med lys maling","De skal ventileres mekanisk","De skal fyldes med træfiber","Ellers kan branden løbe skjult forbi adskillelsen.","Vejledning kap. 4, afsnit 4.4.9 og BR18 § 115"],
+["Hvordan skal en elevatorskakt, der forbinder flere brandmæssige enheder, udføres?","Brandmæssigt adskilt fra resten af bygningen","Åben mod gangen på alle etager","Uden døre i de nederste to etager","Med samme overflader som boligerne","Det samme gælder trapperum og installationsskakte.","BR18 § 116"],
+["Hvad kræver § 117 om dele af ydervæggen under en brand?","De må ikke falde ned, så de kan skade personer","De skal kunne tages af på under en time","De skal være udført i tegl eller beton","De må gerne afgive mange brændende dråber","Det skal beskytte både dem, der evakuerer, og redningsberedskabet.","BR18 § 117"],
+["Hvor stor må en usprinklet brandsektion højst være i et forsamlingslokale eller en butik i én etage?","2.000 m²","600 m²","5.000 m²","10.000 m²","Med sprinkling kan den være op til 10.000 m².","Vejledning bilag 4, tabel 4.2.5"],
+["Hvor stor må en sprinklet brandsektion højst være i en butik efter bilag 4?","10.000 m²","1.000 m²","2.000 m²","25.000 m²","Uden sprinkling er grænsen 1.000 eller 2.000 m² afhængigt af bygningen.","Vejledning bilag 4, tabel 4.2.5"],
+["Hvilken gulvbelægning kræver bilag 4 i flugtvejsgange?","Mindst Dfl-s1","Altid A1fl","Mindst Efl","Der er intet krav","Det lille fl viser, at klassen gælder gulve (floor).","Vejledning bilag 4, tabel 4.2.8"],
+["Hvilke overflader kræver bilag 4 på vægge og lofter i flugtvejsgange?","K1 10 B-s1,d0","K1 10 D-s2,d2","E-d2","Ubehandlet træ i klasse D","I øvrige rum kan op til 20 % være D-s2,d2, men det gælder ikke i flugtvejene.","Vejledning bilag 4, tabel 4.2.8"],
+["Hvor mange røgalarmer skal et enfamiliehus i to etager og én brandcelle mindst have?","Én på hver etage","Kun én i stueetagen","Én i hvert eneste rum","Kun én på øverste etage","Er brandcellen i flere etager, skal der være mindst én røgalarm pr. etage.","Vejledning bilag 1a, afsnit 2.3"],
+["Hvor langt må der højst være at gå til nærmeste røgalarm i et enfamiliehus?","10 m","3 m","20 m","30 m","30 m er grænsen for gangafstand til en udgangsdør uden redningsåbninger.","Vejledning bilag 1a, afsnit 2.3"],
+["Hvordan skal røgalarmer i et nyt enfamiliehus strømforsynes?","Fast elforsyning med batteribackup","Kun med udskifteligt batteri","Kun fra husets solceller","Med stikprop i en almindelig kontakt","Alarmerne i samme bolig skal også være forbundet med hinanden.","Vejledning bilag 1a, afsnit 2.3"],
+["Hvornår kan redningsåbninger udelades i et enfamiliehus efter bilag 1a?","Når der er højst 30 m at gå til en udgangsdør","Når der er mindst to badeværelser i huset","Når huset har mere end 150 m² etageareal","Når huset ligger mindst 10 m fra skel","Ved længere gangafstand skal huset deles i brandceller med redningsåbninger.","Vejledning bilag 1a, afsnit 2"],
+["Hvilken bæreevne kræves som udgangspunkt i et almindeligt enfamiliehus i 1-2 etager?","R 30","R 15","R 60","R 120","I tre etager over 150 m² stiger kravet til R 60 for flere af de bærende dele.","Vejledning bilag 1a, afsnit 3.2"],
+["Hvilken adskillelse skal der være mellem to sammenbyggede enfamiliehuse?","EI 60 uden åbninger","EI 30 med døråbning","En almindelig gipsvæg","E 30 med faste vinduer","Adskillelsen skal slutte tæt til undersiden af den yderste tagdækning.","Vejledning bilag 1a, afsnit 4.3.1"],
+["Hvilken dør skal der være mellem et enfamiliehus og en integreret lukket garage?","EI2 30-C","E 15","EI2 120-C","En dør uden brandkrav","C'et betyder, at døren lukker af sig selv.","Vejledning bilag 1a, afsnit 4.13"],
+["Hvad er adskillelsen mellem bolig og en integreret garage på højst 50 m²?","EI 30","EI 15","EI 90","EI 120","Er garagen over 50 m², er kravet EI 60.","Vejledning bilag 1a, afsnit 4.13"],
+["En brændeovn mangler oplysning om afstand. Hvor langt fra brændbart materiale skal den så stå?","500 mm","50 mm","150 mm","1.500 mm","For en muret skorsten uden oplysning er afstanden 100 mm.","Vejledning bilag 1a, afsnit 4.12"],
+["Hvor langt skal gulvet mindst være ubrændbart foran en lukket brændeovn?","0,30 m","0,05 m","0,75 m","1,00 m","Ved åbne ildsteder er det 0,50 m. Til siderne er det 0,15 m.","Vejledning bilag 1a, afsnit 4.12"],
+["Hvad skal vægge og lofter mod et uudnytteligt tagrum mindst være i et enfamiliehus?","EI 30","EI 15","EI 90","EI 120","Adskillelsen skal holde branden ude af tagrummet i mindst 30 minutter.","Vejledning bilag 1a, afsnit 3.1.2"],
+["En carport er åben mod skel. Hvor langt fra skel skal den mindst stå efter bilag 1b?","1,0 m","0,1 m","5,0 m","10,0 m","Vender de åbne facader ikke mod skel, er der intet brandmæssigt afstandskrav.","Vejledning bilag 1b, tabel 4.4.1"],
+["Et udhus på 40 m² har BROOF(t2)-tag og D-s2,d2-overflader. Hvad er brandafstanden til skel efter bilag 1b?","Intet krav","2,5 m","5,0 m","10,0 m","Er bygningen over 50 m², skal den 2,5 m fra skel. Højdekrav og lokalplan kan stadig have betydning.","Vejledning bilag 1b, tabel 4.4.1"],
+["Hvilken bæreevne kræver bilag 1b af en garage på 70 m² uden let E-d2-tag?","R 15","R 60","R 90","R 120","Ved højst 50 m² er der intet krav.","Vejledning bilag 1b, afsnit 3"],
+["To udhuse på samme grund står under 2,5 m fra hinanden. Hvordan betragtes de?","Som én bygning","Som ulovligt byggeri","Som et garageanlæg","Som to brandsektioner","Så er det deres samlede areal, der tæller i tabellerne.","Vejledning bilag 1b, afsnit 4.4"],
+["Hvor mange boliger pr. etage må højst dele en almindelig flugtvejstrappe i etageboliger?","4","2","8","12","Med sikkerhedstrappe via fælles forrum kan der være op til 6.","Vejledning bilag 2, afsnit 2.3.2.2.1"],
+["Hvilken brandmæssig enhed forudsættes en lejlighed altid udført som?","En brandcelle","En risikoklasse","En brandklasse","Et brandredningsareal","Så er naboerne beskyttet, mens de kommer ud.","Vejledning bilag 2, afsnit 2.3.2.1"],
+["Hvad er en flugtvejstrappes trapperum i etageboliger?","En selvstændig brandsektion","En del af nærmeste lejlighed","En del af kælderens brandcelle","Et rum uden brandmæssige krav","Så kan trappen bruges, selv om det brænder i en bolig.","Vejledning bilag 2, afsnit 2.3.3.1"],
+["Hvilken trappetype må ikke indgå i flugtvejen i etageboliger?","Spindeltrappe","Ligeløbstrappe med repos","Lige trappe i beton","Trappe med to håndlister","Vindel- og svingtrapper må heller ikke indgå.","Vejledning bilag 2, afsnit 2.3.8.1"],
+["Hvor bred skal en flugtvejsgang være, hvis to hospitalssenge skal kunne passere hinanden?","2,4 m","1,3 m","1,8 m","3,6 m","Er der kun sengetransport uden passage, er kravet 1,8 m.","Vejledning bilag 7, afsnit 2.3.3.2"],
+["Hvad er princippet i vandret evakuering på et hospital?","Patienterne flyttes til en anden brandsektion på samme etage","Patienterne køres med elevator direkte til parkeringspladsen","Patienterne bliver liggende, indtil branden er slukket helt","Patienterne reddes ud ad vinduerne med kørbare stiger","Metoden kræver fast personale døgnet rundt.","Vejledning bilag 7, afsnit 2.3.3.3"],
+["Hvor langt må slangen højst trækkes fra brandvej til et vilkårligt sted i en almindelig bygning?","80 m","25 m","200 m","300 m","For lave industri- og lagerbygninger kan der under visse forhold regnes med 120 m.","Vejledning kap. 5, afsnit 5.2.1"],
+["Hvor stor skal den frie højde mindst være over en tilkørselsvej til redningsberedskabet?","3,4 m","2,1 m","2,8 m","7,0 m","På udstigningsarealer er kravet 7,0 m.","Vejledning kap. 5, afsnit 5.2.2.1"],
+["Hvornår skal der være vendemulighed på en brandvej, der ender blindt?","Når den er over 200 m lang","Når den er over 20 m lang","Når den er over 50 m lang","Når den er over 1.000 m lang","Så slipper køretøjerne for at bakke langt.","Vejledning kap. 5, afsnit 5.2.2.1"],
+["Hvad er et stigrør?","Et fast rør, som brandvæsenet kan føre vand op gennem","Et rør, der leder røg fra kælderen op over taget","Et beskyttelsesrør omkring en udvendig redningsstige","Et rør med kabler til bygningens varslingsanlæg","Det bruges, hvor slanger ikke kan føres frem på normal vis.","BR18 § 130"]
+];
+const C=['#ff5340','#ffd21f','#55b4ff','#ffffff'],$=i=>document.getElementById(i),KEY='br18-brandquiz-1',SEEN='br18-brandquiz-seen';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let S={phase:'setup',n:2,rounds:5,names:['','','',''],scores:[],order:[],i:0,perm:[],wrong:[],done:false,log:[]};
+const nameOf=p=>S.names[p].trim()||'Spiller '+(p+1),cur=()=>S.i%S.n,save=()=>put(KEY,S);
+
+function scene(){
+  const n=S.n,X=p=>180+(p-(n-1)/2)*70,max=S.rounds*4;let s='<rect y="132" width="360" height="18" fill="#2b3a33"/><rect x="30" y="34" width="300" height="98" fill="#efe6d6"/><rect x="24" y="28" width="312" height="8" fill="#b9ab93"/>';
+  for(let r=0;r<3;r++)for(let c=0;c<5;c++){const x=X(0)-52+c*70;if(x>34&&x<300)s+=`<rect x="${x}" y="${44+r*30}" width="28" height="19" fill="${r?'#46626d':'#ff9a2e'}"/><path d="M${x+14} ${44+r*30}v19" stroke="#efe6d6" stroke-width="2"/>`}
+  for(const [x,h] of[[62,22],[92,30],[120,20],[240,20],[272,31],[302,23]])s+=`<path class="flame" d="M${x-13} 30C${x-15} ${30-h*.5} ${x-3} ${30-h*.6} ${x} ${32-h}C${x+3} ${30-h*.5} ${x+15} ${30-h*.4} ${x+13} 30Z" fill="#ff6a1f"/><path d="M${x-6} 30q0-9 6-13q6 4 6 13z" fill="#ffd21f"/>`;
+  for(let p=0;p<n;p++){const x=X(p);let l='';for(let y=36;y<130;y+=8)l+=`M${x-8} ${y}h16`;s+=`<path d="M${x-8} 26V132M${x+8} 26V132${l}" stroke="#7a3014" stroke-width="2.5" fill="none"/>`}
+  for(let p=0;p<n;p++)s+=`<g class="man" id="m${p}"><path d="M-5 13l-1 10M5 13l1 10M-6 4l-4-7M6 4l4-7" stroke="#14231b" stroke-width="4" stroke-linecap="round"/><rect x="-7" y="0" width="14" height="15" rx="4" fill="${C[p]}" stroke="#14231b" stroke-width="1.5"/><circle cy="-5" r="5.5" fill="#f1c29b" stroke="#14231b" stroke-width="1.5"/><path d="M-8-6a8 7 0 0 1 16 0z" fill="${C[p]}" stroke="#14231b" stroke-width="1.5"/></g>`;
+  $('scene').innerHTML=s;move();
+}
+function move(){for(let p=0;p<S.n;p++)$('m'+p).style.transform=`translate(${180+(p-(S.n-1)/2)*70}px,${26+84*(S.phase=='setup'?0:(S.scores[p]||0)/(S.rounds*4))}px)`}
+function board(){
+  $('score').hidden=S.phase=='setup';
+  $('score').innerHTML=S.scores.map((v,p)=>`<div class="${S.phase=='play'&&p==cur()?'now':''}" style="--c:${C[p]}"><span>${esc(nameOf(p))}</span><b>${v}</b></div>`).join('');
+}
+function setup(){
+  $('num').innerHTML=[1,2,3,4].map(v=>`<button data-v="${v}" aria-pressed="${v==S.n}">${v}</button>`).join('');
+  $('rounds').innerHTML=[3,5,10,20].map(v=>`<button data-v="${v}" aria-pressed="${v==S.rounds}">${v}</button>`).join('');
+  $('names').innerHTML=S.names.slice(0,S.n).map((v,p)=>`<label><i style="background:${C[p]}"></i><input id="name${p}" maxlength="18" autocomplete="off" aria-label="Navn på spiller ${p+1}" placeholder="Spiller ${p+1}" value="${esc(v)}"></label>`).join('');
+}
+function draw(focus){
+  for(const k of['setup','play','end'])$(k).hidden=S.phase!=k;
+  $('menu').hidden=S.phase!='play';
+  scene();board();
+  if(S.phase=='setup')setup();if(S.phase=='play')question(focus);if(S.phase=='end')finish(focus);
+}
+function question(focus){
+  const q=Q[S.order[S.i]],tot=S.order.length;
+  $('who').textContent=S.n>1?nameOf(cur())+', det er din tur':nameOf(0);$('count').textContent=`${S.i+1} af ${tot}`;
+  $('q').textContent=q[0];
+  $('opts').innerHTML=S.perm.map((o,k)=>{const bad=S.wrong.includes(o),good=S.done&&o==1;return`<button data-o="${o}" ${bad||S.done?'disabled':''} class="${good?'good':bad?'bad':''}"><b>${good?'✓':bad?'✕':'ABCD'[k]}</b><span>${esc(q[o])}</span></button>`}).join('');
+  const w=S.wrong.length,pt=[4,2,1,0][w];
+  $('say').textContent=S.done?(pt?`Rigtigt! ${pt} point.`:'Det rigtige svar var det sidste. 0 point.'):w?`Forkert. Prøv igen om ${pt} point.`:'Rigtigt i første forsøg giver 4 point.';
+  $('why').hidden=!S.done;
+  if(S.done){$('exp').textContent=q[5];$('ref').textContent='Kilde: '+q[6];$('next').textContent=S.i+1<tot?(S.n>1?'Videre til '+nameOf((S.i+1)%S.n):'Næste spørgsmål'):'Se resultatet'}
+  if(focus)$('q').focus({preventScroll:true});
+}
+function deal(){S.perm=shuf([1,2,3,4]);S.wrong=[];S.done=false}
+function begin(){
+  const need=S.n*S.rounds;let seen=read(SEEN);if(!Array.isArray(seen))seen=[];
+  const all=Q.map((_,i)=>i);let pick=shuf(all.filter(i=>!seen.includes(i))).slice(0,need);
+  if(pick.length<need){pick=pick.concat(shuf(all.filter(i=>!pick.includes(i))).slice(0,need-pick.length));seen=[]}
+  put(SEEN,seen.concat(pick));
+  Object.assign(S,{phase:'play',scores:Array(S.n).fill(0),order:pick,i:0,log:[]});deal();save();draw(true);scrollTo(0,0);
+}
+function fresh(){Object.assign(S,{phase:'setup',names:['','','',''],scores:[],order:[],i:0,log:[]});save();draw();scrollTo(0,0)}
+function finish(focus){
+  const max=S.rounds*4,r=S.scores.map((v,p)=>({v,p})).sort((a,b)=>b.v-a.v),top=r.filter(x=>x.v==r[0].v);
+  $('win').textContent=S.n==1?`Du fik ${r[0].v} af ${max} point`:top.length>1?'Uafgjort mellem '+top.map(x=>nameOf(x.p)).join(' og '):nameOf(r[0].p)+' vinder!';
+  $('rank').innerHTML=r.map(x=>{const first=S.log.filter(l=>l[1]==x.p&&l[2]==0).length;return`<li><b>${1+r.filter(y=>y.v>x.v).length}.</b><strong>${esc(nameOf(x.p))}</strong><b>${x.v} point</b><em><i style="width:${x.v/max*100}%"></i></em><small>${first} af ${S.rounds} rigtige i første forsøg</small></li>`}).join('');
+  const m=S.log.filter(l=>l[2]>0);$('missbox').hidden=!m.length;
+  $('miss').innerHTML=m.map(l=>{const q=Q[l[0]];return`<p><b>${esc(q[0])}</b><br>${esc(q[1])}<br><small>${esc(q[6])}</small></p>`}).join('');
+  if(focus)$('win').focus({preventScroll:true});
+}
+$('num').onclick=e=>{const b=e.target.closest('button');if(b){S.n=+b.dataset.v;save();scene();setup();$('num').children[S.n-1].focus()}};
+$('rounds').onclick=e=>{const b=e.target.closest('button');if(b){S.rounds=+b.dataset.v;save();setup();$('rounds').querySelector('[aria-pressed=true]').focus()}};
+$('names').oninput=e=>{S.names[+e.target.id.slice(4)]=e.target.value;save()};
+$('start').onclick=begin;$('again').onclick=begin;$('fresh').onclick=fresh;
+$('opts').onclick=e=>{
+  const b=e.target.closest('button');if(!b||S.done||b.disabled)return;const o=+b.dataset.o;
+  if(o==1)S.done=true;else{S.wrong.push(o);if(S.wrong.length==3)S.done=true}
+  if(S.done){S.scores[cur()]+=[4,2,1,0][S.wrong.length];S.log.push([S.order[S.i],cur(),S.wrong.length])}
+  save();question();board();move();
+  if(S.done){$('next').focus({preventScroll:true});$('why').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+  else $('opts').querySelector('button:not(:disabled)').focus({preventScroll:true});
+};
+$('next').onclick=()=>{if(!S.done)return;S.i++;if(S.i>=S.order.length)S.phase='end';else deal();save();draw(true);scrollTo(0,0)};
+$('menu').onclick=()=>$('dlg').showModal();$('d3').onclick=()=>$('dlg').close();
+$('d1').onclick=()=>{$('dlg').close();begin()};$('d2').onclick=()=>{$('dlg').close();fresh()};
+const hot=window.claude?.hot,boot=d=>{const o=d&&d.phase?d:read(KEY);if(o&&o.phase&&Array.isArray(o.order)&&o.order.every(i=>Q[i]))S={...S,...o};draw()};
+hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
